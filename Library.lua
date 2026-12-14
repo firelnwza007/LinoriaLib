@@ -224,6 +224,49 @@ do
     end
 end
 
+local CustomFontFace = Font.fromEnum(Enum.Font.Code)
+do
+    local FontPath = "LinoriaLib/assets/ProggyClean.ttf"
+    local FontJsonPath = "LinoriaLib/assets/ProggyClean.json"
+    local FontURL = "https://raw.githubusercontent.com/mstudio45/LinoriaLib/refs/heads/main/assets/ProggyClean.ttf"
+
+    if getcustomasset and writefile and isfile then
+        if not isfile(FontPath) then
+            pcall(function()
+                writefile(FontPath, game:HttpGet(FontURL))
+            end)
+        end
+
+        if isfile(FontPath) and not isfile(FontJsonPath) then
+            local Success, AssetId = pcall(getcustomasset, FontPath)
+            if Success and AssetId then
+                pcall(function()
+                    writefile(FontJsonPath, game:GetService("HttpService"):JSONEncode({
+                        name = "ProggyClean",
+                        faces = {
+                            {
+                                name = "Regular",
+                                weight = 400,
+                                style = "normal",
+                                assetId = AssetId,
+                            }
+                        }
+                    }))
+                end)
+            end
+        end
+
+        if isfile(FontJsonPath) then
+            local Success, LoadedFont = pcall(function()
+                return Font.new(getcustomasset(FontJsonPath))
+            end)
+            if Success and LoadedFont then
+                CustomFontFace = LoadedFont
+            end
+        end
+    end
+end
+
 local DPIScale = 1;
 local Library = {
     Registry = {};
@@ -231,22 +274,22 @@ local Library = {
     HudRegistry = {};
 
     -- colors and font --
-    FontColor = Color3.fromRGB(225, 225, 225);
-    MainColor = Color3.fromRGB(18, 18, 18);
-    BackgroundColor = Color3.fromRGB(10, 10, 10);
+    FontColor = Color3.fromRGB(255, 255, 255);
+    MainColor = Color3.fromRGB(28, 28, 28);
+    BackgroundColor = Color3.fromRGB(20, 20, 20);
 
-    AccentColor = Color3.fromRGB(62, 112, 190);
-    DisabledAccentColor = Color3.fromRGB(95, 95, 95);
+    AccentColor = Color3.fromRGB(0, 85, 255);
+    DisabledAccentColor = Color3.fromRGB(142, 142, 142);
 
-    OutlineColor = Color3.fromRGB(48, 48, 48);
-    DisabledOutlineColor = Color3.fromRGB(62, 62, 62);
+    OutlineColor = Color3.fromRGB(50, 50, 50);
+    DisabledOutlineColor = Color3.fromRGB(70, 70, 70);
 
-    DisabledTextColor = Color3.fromRGB(125, 125, 125);
+    DisabledTextColor = Color3.fromRGB(142, 142, 142);
 
-    RiskColor = Color3.fromRGB(220, 45, 45);
+    RiskColor = Color3.fromRGB(255, 50, 50);
 
     Black = Color3.new(0, 0, 0);
-    Font = Enum.Font.Code,
+    Font = CustomFontFace,
 
     -- frames --
     OpenedFrames = {};
@@ -511,6 +554,8 @@ function Library:Create(Class, Properties)
             Value = ApplyDPIScale(Value)
         elseif Property == "TextSize" then
             Value = ApplyTextScale(Value)
+        elseif Property == "Font" and typeof(Value) == "Font" then
+            Property = "FontFace"
         end
 
         local success, err = pcall(function()
@@ -541,7 +586,7 @@ function Library:CreateLabel(Properties, IsHud)
         BackgroundTransparency = 1;
         Font = Library.Font;
         TextColor3 = Library.FontColor;
-        TextSize = 13;
+        TextSize = 16;
         TextStrokeTransparency = 0;
     })
 
@@ -1000,13 +1045,30 @@ function Library:MapValue(Value, MinA, MaxA, MinB, MaxB)
     return (1 - ((Value - MinA) / (MaxA - MinA))) * MinB + ((Value - MinA) / (MaxA - MinA)) * MaxB
 end
 
-function Library:GetTextBounds(Text, Font, Size, Resolution)
+function Library:GetTextBounds(Text, FontArg, Size, Resolution)
     -- Ignores rich text formatting --
     if typeof(Resolution) == "number" then
         Resolution = Vector2.new(Resolution, 10000)
     end
 
-    local Bounds = TextService:GetTextSize(Text:gsub("<%/?[%w:]+[^>]*>", ""), Size, Font, Resolution or Vector2.new(1920, 1080))
+    local CleanText = Text:gsub("<%/?[%w:]+[^>]*>", "")
+    if typeof(FontArg) == "Font" then
+        local Params = Instance.new("GetTextBoundsParams")
+        Params.Text = CleanText
+        Params.Font = FontArg
+        Params.Size = Size
+        Params.Width = (Resolution and Resolution.X) or 1920
+
+        local Success, Bounds = pcall(function()
+            return TextService:GetTextBoundsAsync(Params)
+        end)
+        if Success and Bounds then
+            return Bounds.X, Bounds.Y
+        end
+        return TextService:GetTextSize(CleanText, Size, Enum.Font.Code, Resolution or Vector2.new(1920, 1080)).X, Size
+    end
+
+    local Bounds = TextService:GetTextSize(CleanText, Size, FontArg, Resolution or Vector2.new(1920, 1080))
     return Bounds.X, Bounds.Y
 end
 
@@ -1123,17 +1185,17 @@ end))
 local Templates = { -- TO-DO: do it for missing elements.
     --// Window \\--
     Window = {
-        Title = "Unnamed Enhancements",
+        Title = "No Title",
         AutoShow = false,
         Position = UDim2.fromOffset(175, 50),
-        Size = UDim2.fromOffset(620, 430),
+        Size = UDim2.fromOffset(0, 0),
         AnchorPoint = Vector2.zero,
         TabPadding = 1,
         MenuFadeTime = 0.2,
         NotifySide = "Left",
         ShowCustomCursor = true,
         UnlockMouseWhileOpen = true,
-        Center = true
+        Center = false
     },
 
     --// Elements \\--
@@ -3948,7 +4010,7 @@ do
                 if cursor ~= -1 then
                     -- calculate pixel width of text from start to cursor
                     local subtext = string.sub(Box.Text, 1, cursor-1)
-                    local width = TextService:GetTextSize(subtext, Box.TextSize, Box.Font, Vector2.new(math.huge, math.huge)).X
+                    local width = Library:GetTextBounds(subtext, Box.FontFace, Box.TextSize, Vector2.new(math.huge, math.huge))
 
                     -- check if we're inside the box with the cursor
                     local currentCursorPos = Box.Position.X.Offset + width
@@ -7228,7 +7290,7 @@ function Library:CreateWindow(...)
             TableType = "Tab";
         }
 
-        local TabButtonWidth = Library:GetTextBounds(Tab.Name, Library.Font, 13)
+        local TabButtonWidth = Library:GetTextBounds(Tab.Name, Library.Font, 16)
 
         local TabButton = Library:Create("Frame", {
             BackgroundColor3 = Library.BackgroundColor;
