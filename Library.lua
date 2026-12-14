@@ -231,15 +231,15 @@ local Library = {
     HudRegistry = {};
 
     -- colors and font --
-    FontColor = Color3.fromRGB(255, 255, 255);
-    MainColor = Color3.fromRGB(28, 28, 28);
-    BackgroundColor = Color3.fromRGB(20, 20, 20);
+    FontColor = Color3.fromRGB(225, 228, 235);
+    MainColor = Color3.fromRGB(24, 25, 29);
+    BackgroundColor = Color3.fromRGB(16, 17, 20);
 
-    AccentColor = Color3.fromRGB(0, 85, 255);
+    AccentColor = Color3.fromRGB(65, 135, 255);
     DisabledAccentColor = Color3.fromRGB(142, 142, 142);
 
-    OutlineColor = Color3.fromRGB(50, 50, 50);
-    DisabledOutlineColor = Color3.fromRGB(70, 70, 70);
+    OutlineColor = Color3.fromRGB(48, 52, 61);
+    DisabledOutlineColor = Color3.fromRGB(62, 65, 73);
 
     DisabledTextColor = Color3.fromRGB(142, 142, 142);
 
@@ -1123,17 +1123,17 @@ end))
 local Templates = { -- TO-DO: do it for missing elements.
     --// Window \\--
     Window = {
-        Title = "No Title",
+        Title = "Unnamed Enhancements",
         AutoShow = false,
-        Position = UDim2.fromOffset(175, 50),
-        Size = UDim2.fromOffset(0, 0),
+        Position = UDim2.fromOffset(0, 0),
+        Size = UDim2.fromOffset(620, 430),
         AnchorPoint = Vector2.zero,
         TabPadding = 1,
         MenuFadeTime = 0.2,
         NotifySide = "Left",
         ShowCustomCursor = true,
         UnlockMouseWhileOpen = true,
-        Center = false
+        Center = true
     },
 
     --// Elements \\--
