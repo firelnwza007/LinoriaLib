@@ -226,18 +226,32 @@ end
 
 local CustomFontFace = Font.fromEnum(Enum.Font.Code)
 do
-    local FontPath = "LinoriaLib/assets/ProggyClean.ttf"
-    local FontJsonPath = "LinoriaLib/assets/ProggyClean.json"
-    local FontURL = "https://raw.githubusercontent.com/mstudio45/LinoriaLib/refs/heads/main/assets/ProggyClean.ttf"
+    local FontPath = "LinoriaLib/assets/ProggyClean_UE.ttf"
+    local FontJsonPath = "LinoriaLib/assets/ProggyClean_UE.json"
+    local FontURLs = {
+        "https://raw.githubusercontent.com/ocornut/imgui/master/misc/fonts/ProggyClean.ttf",
+        "https://github.com/bluescan/proggyfonts/raw/master/ProggyOriginal/ProggyClean.ttf"
+    }
 
     if getcustomasset and writefile and isfile then
-        if not isfile(FontPath) then
-            pcall(function()
-                writefile(FontPath, game:HttpGet(FontURL))
-            end)
+        if isfile(FontPath) and readfile and #readfile(FontPath) < 1000 then
+            pcall(delfile, FontPath)
+            if isfile(FontJsonPath) then pcall(delfile, FontJsonPath) end
         end
 
-        if isfile(FontPath) and not isfile(FontJsonPath) then
+        if not isfile(FontPath) then
+            for _, URL in ipairs(FontURLs) do
+                local Success, Data = pcall(function()
+                    return game:HttpGet(URL)
+                end)
+                if Success and type(Data) == "string" and #Data > 1000 then
+                    pcall(writefile, FontPath, Data)
+                    break
+                end
+            end
+        end
+
+        if isfile(FontPath) then
             local Success, AssetId = pcall(getcustomasset, FontPath)
             if Success and AssetId then
                 pcall(function()
