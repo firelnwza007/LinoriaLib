@@ -231,19 +231,19 @@ local Library = {
     HudRegistry = {};
 
     -- colors and font --
-    FontColor = Color3.fromRGB(225, 228, 235);
-    MainColor = Color3.fromRGB(24, 25, 29);
-    BackgroundColor = Color3.fromRGB(16, 17, 20);
+    FontColor = Color3.fromRGB(225, 225, 225);
+    MainColor = Color3.fromRGB(18, 18, 18);
+    BackgroundColor = Color3.fromRGB(10, 10, 10);
 
-    AccentColor = Color3.fromRGB(65, 135, 255);
-    DisabledAccentColor = Color3.fromRGB(142, 142, 142);
+    AccentColor = Color3.fromRGB(62, 112, 190);
+    DisabledAccentColor = Color3.fromRGB(95, 95, 95);
 
-    OutlineColor = Color3.fromRGB(48, 52, 61);
-    DisabledOutlineColor = Color3.fromRGB(62, 65, 73);
+    OutlineColor = Color3.fromRGB(48, 48, 48);
+    DisabledOutlineColor = Color3.fromRGB(62, 62, 62);
 
-    DisabledTextColor = Color3.fromRGB(142, 142, 142);
+    DisabledTextColor = Color3.fromRGB(125, 125, 125);
 
-    RiskColor = Color3.fromRGB(255, 50, 50);
+    RiskColor = Color3.fromRGB(220, 45, 45);
 
     Black = Color3.new(0, 0, 0);
     Font = Enum.Font.Code,
@@ -541,7 +541,7 @@ function Library:CreateLabel(Properties, IsHud)
         BackgroundTransparency = 1;
         Font = Library.Font;
         TextColor3 = Library.FontColor;
-        TextSize = 16;
+        TextSize = 13;
         TextStrokeTransparency = 0;
     })
 
@@ -1125,7 +1125,7 @@ local Templates = { -- TO-DO: do it for missing elements.
     Window = {
         Title = "Unnamed Enhancements",
         AutoShow = false,
-        Position = UDim2.fromOffset(0, 0),
+        Position = UDim2.fromOffset(175, 50),
         Size = UDim2.fromOffset(620, 430),
         AnchorPoint = Vector2.zero,
         TabPadding = 1,
@@ -7228,7 +7228,7 @@ function Library:CreateWindow(...)
             TableType = "Tab";
         }
 
-        local TabButtonWidth = Library:GetTextBounds(Tab.Name, Library.Font, 16)
+        local TabButtonWidth = Library:GetTextBounds(Tab.Name, Library.Font, 13)
 
         local TabButton = Library:Create("Frame", {
             BackgroundColor3 = Library.BackgroundColor;
